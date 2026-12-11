@@ -23,6 +23,8 @@ export const translations = {
       productLabel: "BH Tee Heavyweight",
       slideMockup: "Présentation",
       slideWorn: "Porté en street",
+      hoodieLabel: "BH Hoodie Heavyweight",
+      slideHoodie: "Hoodie · Avant & Arrière",
     },
     features: {
       eyebrow: "Le Code",
@@ -278,6 +280,8 @@ export const translations = {
       productLabel: "تيشيرت BH Heavyweight",
       slideMockup: "عرض المنتج",
       slideWorn: "ارتداء حقيقي",
+      hoodieLabel: "هودي BH Heavyweight",
+      slideHoodie: "هودي · أمام وخلف",
     },
     features: {
       eyebrow: "الميثاق",

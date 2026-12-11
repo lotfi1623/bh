@@ -2,10 +2,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/context/LanguageContext";
-import { PRIMARY_PRODUCT_PATH } from "@/data/products";
 import { cn } from "@/lib/utils";
 
 const SLIDE_INTERVAL_MS = 4000;
@@ -20,16 +20,34 @@ export function Hero() {
         src: "/images/brotherhood-tee-mockup.png",
         alt: "Brother Hood BH Heavyweight Tee — présentation",
         label: t.hero.slideMockup,
+        productLabel: t.hero.productLabel,
+        href: "/product/1",
         contain: true,
       },
       {
         src: "/images/brotherhood-tee-worn.png",
         alt: "Brother Hood BH Heavyweight Tee — porté",
         label: t.hero.slideWorn,
+        productLabel: t.hero.productLabel,
+        href: "/product/1",
         contain: false,
       },
+      {
+        src: "/images/brotherhood-hoodie-front-back.jpg",
+        alt: "Brother Hood BH Heavyweight Hoodie — avant et arrière",
+        label: t.hero.slideHoodie,
+        productLabel: t.hero.hoodieLabel,
+        href: "/product/2",
+        contain: true,
+      },
     ],
-    [t.hero.slideMockup, t.hero.slideWorn]
+    [
+      t.hero.slideMockup,
+      t.hero.slideWorn,
+      t.hero.slideHoodie,
+      t.hero.productLabel,
+      t.hero.hoodieLabel,
+    ]
   );
 
   useEffect(() => {
@@ -100,7 +118,7 @@ export function Hero() {
               transition={{ duration: 0.6, delay: 0.55 }}
               className="mt-10 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4"
             >
-              <Button href={PRIMARY_PRODUCT_PATH} variant="primary" size="lg">
+              <Button href="/shop" variant="primary" size="lg">
                 {t.hero.shopNow}
               </Button>
               <Button href="/#story" variant="secondary" size="lg">
@@ -115,7 +133,10 @@ export function Hero() {
             transition={{ duration: 0.9, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
             className="order-1 lg:order-2 relative"
           >
-            <div className="relative aspect-[4/5] max-w-lg mx-auto overflow-hidden border border-white/8 bg-black">
+            <Link
+              href={activeSlide.href}
+              className="block relative aspect-[4/5] max-w-lg mx-auto overflow-hidden border border-white/8 bg-black group"
+            >
               <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-transparent to-transparent z-10 pointer-events-none" />
 
               <AnimatePresence mode="wait">
@@ -133,9 +154,9 @@ export function Hero() {
                     fill
                     priority={activeIndex === 0}
                     className={cn(
-                      "object-center transition-transform duration-700",
+                      "object-center transition-transform duration-700 group-hover:scale-[1.02]",
                       activeSlide.contain
-                        ? "object-contain p-6 md:p-10"
+                        ? "object-contain p-4 md:p-8"
                         : "object-cover"
                     )}
                     sizes="(max-width: 1024px) 100vw, 50vw"
@@ -146,7 +167,7 @@ export function Hero() {
               <span className="absolute top-4 start-4 z-20 text-[10px] tracking-[0.3em] uppercase text-white/80 bg-black/50 px-3 py-1.5 backdrop-blur-sm">
                 {activeSlide.label}
               </span>
-            </div>
+            </Link>
 
             <div className="mt-4 flex items-center justify-center gap-2">
               {slides.map((slide, index) => (
@@ -164,7 +185,7 @@ export function Hero() {
             </div>
 
             <p className="mt-3 text-center font-display text-sm tracking-[0.3em] text-white/70 whitespace-nowrap">
-              {t.hero.productLabel}
+              {activeSlide.productLabel}
             </p>
           </motion.div>
         </div>

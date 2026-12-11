@@ -27,6 +27,34 @@ export const products: Product[] = [
       printing: "Sérigraphie Haute Densité",
     },
   },
+  {
+    id: "2",
+    slug: "bh-heavyweight-hoodie-black",
+    name: "BH Heavyweight Hoodie",
+    description:
+      "Conçu pour les barres, fait pour la rue. Molleton heavyweight 400 GSM avec un tombé structuré. Logo BH distressed sur le cœur. Construit pour l'effort et le quotidien.",
+    price: 4500,
+    category: "hoodies",
+    sizes: ["S", "M", "L", "XL", "XXL"],
+    colors: [{ name: "Noir", hex: "#0a0a0a" }],
+    images: [
+      "/images/brotherhood-hoodie-front-back.jpg",
+      "/images/brotherhood-hoodie-front.jpg",
+      "/images/brotherhood-hoodie-back.jpg",
+    ],
+    shopImages: [
+      "/images/brotherhood-hoodie-front.jpg",
+      "/images/brotherhood-hoodie-back.jpg",
+    ],
+    tags: ["new"],
+    featured: true,
+    specs: {
+      material: "100% Coton molleton",
+      weight: "400 GSM",
+      fit: "Coupe Oversize Structurée",
+      printing: "Sérigraphie Haute Densité",
+    },
+  },
 ];
 
 export function getProductBySlug(slug: string): Product | undefined {

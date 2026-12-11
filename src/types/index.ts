@@ -16,6 +16,7 @@ export type Product = {
   sizes: ProductSize[];
   colors: ProductColor[];
   images: string[];
+  shopImages?: string[];
   tags: string[];
   featured?: boolean;
   specs: {

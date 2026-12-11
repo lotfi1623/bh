@@ -14,10 +14,10 @@ import type { Product } from "@/types";
 
 type SortKey = "featured" | "price-asc" | "price-desc" | "name";
 
-function shopProductImage(product: Product): string | undefined {
-  return (
-    product.images.find((src) => !src.includes("/team-")) ?? product.images[0]
-  );
+function shopProductImages(product: Product): string[] {
+  if (product.shopImages?.length) return product.shopImages;
+  const filtered = product.images.filter((src) => !src.includes("/team-"));
+  return filtered.length ? filtered : product.images;
 }
 
 function ProductCard({
@@ -33,20 +33,30 @@ function ProductCard({
   newLabel: string;
   locale: "fr" | "ar";
 }) {
-  const imageSrc = shopProductImage(product);
+  const images = shopProductImages(product);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const imageSrc = images[activeImageIndex] ?? images[0];
   const isProductShot =
     imageSrc &&
     (imageSrc.includes("product") ||
       imageSrc.includes("brotherhood-tee") ||
+      imageSrc.includes("brotherhood-hoodie") ||
       isCatalogImage(imageSrc));
 
   return (
     <FadeUp delay={(index % 4) * 0.06} as="article">
-      <Link href={`/product/${product.id}`} className="group block">
+      <Link
+        href={`/product/${product.id}`}
+        className="group block"
+        onMouseEnter={() => {
+          if (images.length > 1) setActiveImageIndex(1);
+        }}
+        onMouseLeave={() => setActiveImageIndex(0)}
+      >
         <motion.div
           whileHover={{ scale: 1.015 }}
           transition={{ duration: 0.4 }}
-          className="relative aspect-[3/4] overflow-hidden border border-white/8 bg-card"
+          className="relative aspect-[3/4] overflow-hidden border border-white/8 bg-black"
         >
           {imageSrc ? (
             <CatalogImage
@@ -55,7 +65,7 @@ function ProductCard({
               fill
               className={
                 isProductShot
-                  ? "object-contain p-4 transition-transform duration-700 group-hover:scale-105"
+                  ? "object-contain p-2 md:p-4 transition-transform duration-700 group-hover:scale-105"
                   : "object-cover transition-transform duration-700 group-hover:scale-110"
               }
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
@@ -64,9 +74,31 @@ function ProductCard({
             <div className="absolute inset-0 bg-white/5" />
           )}
           {product.tags.includes("new") && (
-            <span className="absolute top-3 start-3 text-[9px] tracking-[0.25em] uppercase bg-white text-black px-2 py-1">
+            <span className="absolute top-3 start-3 z-10 text-[9px] tracking-[0.25em] uppercase bg-white text-black px-2 py-1">
               {newLabel}
             </span>
+          )}
+          {images.length > 1 && (
+            <div className="absolute top-3 end-3 z-10 flex items-center gap-1.5 bg-black/60 px-2 py-1.5 backdrop-blur-sm">
+              {images.map((src, imgIdx) => (
+                <button
+                  key={src}
+                  type="button"
+                  aria-label={`${product.name} ${imgIdx + 1}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setActiveImageIndex(imgIdx);
+                  }}
+                  className={cn(
+                    "h-1.5 rounded-full transition-all duration-300",
+                    activeImageIndex === imgIdx
+                      ? "w-4 bg-white"
+                      : "w-1.5 bg-white/40 hover:bg-white/70"
+                  )}
+                />
+              ))}
+            </div>
           )}
           <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/80 to-transparent translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-400">
             <span className="text-[10px] tracking-[0.2em] uppercase text-white">
@@ -107,6 +139,11 @@ export function ShopClient() {
   const [maxPrice, setMaxPrice] = useState(5000);
   const [priceCeiling, setPriceCeiling] = useState(5000);
   const [filtersOpen, setFiltersOpen] = useState(false);
+
+  useEffect(() => {
+    setCategory(searchParams.get("category") ?? "all");
+    setQuery(searchParams.get("q") ?? "");
+  }, [searchParams]);
 
   useEffect(() => {
     let cancelled = false;
