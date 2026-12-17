@@ -33,7 +33,7 @@ export const products: Product[] = [
     name: "BH Heavyweight Hoodie",
     description:
       "Conçu pour les barres, fait pour la rue. Molleton heavyweight 400 GSM avec un tombé structuré. Logo BH distressed sur le cœur. Construit pour l'effort et le quotidien.",
-    price: 4500,
+    price: 3500,
     category: "hoodies",
     sizes: ["S", "M", "L", "XL", "XXL"],
     colors: [{ name: "Noir", hex: "#0a0a0a" }],
