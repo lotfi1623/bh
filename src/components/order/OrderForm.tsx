@@ -42,6 +42,8 @@ type OrderFormProps = {
   compact?: boolean;
   /** Product page: form only, no summary sidebar */
   formOnly?: boolean;
+  /** Discount Stop Desk (bureau) shipping to free (0 DA) and subtract it from home delivery */
+  freeDeskShipping?: boolean;
 };
 
 export function OrderForm({
@@ -54,6 +56,7 @@ export function OrderForm({
   showContinueLink = true,
   compact = false,
   formOnly = false,
+  freeDeskShipping = false,
 }: OrderFormProps) {
   const { t, locale } = useLanguage();
   const [placed, setPlaced] = useState(false);
@@ -79,10 +82,36 @@ export function OrderForm({
     [items]
   );
 
+  const getDeliveryPrice = (type: "home" | "desk") => {
+    if (!form.wilaya) return 0;
+    if (freeDeskShipping) {
+      if (type === "desk") return 0;
+      return Math.max(
+        0,
+        getShippingPrice(form.wilaya, "home") - getShippingPrice(form.wilaya, "desk")
+      );
+    }
+    return getShippingPrice(form.wilaya, type);
+  };
+
+  const formatShippingLabel = (type: "home" | "desk") => {
+    if (freeDeskShipping && type === "desk") {
+      return locale === "ar" ? "مجاني" : "Gratuit";
+    }
+    return formatPrice(getDeliveryPrice(type), locale);
+  };
+
   const shippingCost = useMemo(() => {
     if (!form.wilaya) return 0;
+    if (freeDeskShipping) {
+      if (deliveryType === "desk") return 0;
+      return Math.max(
+        0,
+        getShippingPrice(form.wilaya, "home") - getShippingPrice(form.wilaya, "desk")
+      );
+    }
     return getShippingPrice(form.wilaya, deliveryType);
-  }, [form.wilaya, deliveryType]);
+  }, [form.wilaya, deliveryType, freeDeskShipping]);
 
   const total = subtotal + shippingCost;
   const communes = selectedWilaya?.communes ?? [];
@@ -332,7 +361,7 @@ export function OrderForm({
                         : "Récupérer au bureau du transporteur"}
                   </span>
                   <span className="text-sm font-semibold tracking-wide mt-auto">
-                    {formatPrice(getShippingPrice(form.wilaya, type), locale)}
+                    {formatShippingLabel(type)}
                   </span>
                 </button>
               ))}
@@ -355,7 +384,7 @@ export function OrderForm({
               <span>{t.checkout.shipping}</span>
               <span>
                 {form.wilaya
-                  ? formatPrice(shippingCost, locale)
+                  ? formatShippingLabel(deliveryType)
                   : t.checkout.shippingFixed}
               </span>
             </div>
@@ -510,7 +539,7 @@ export function OrderForm({
               <span>{t.checkout.shipping}</span>
               <span>
                 {form.wilaya
-                  ? formatPrice(shippingCost, locale)
+                  ? formatShippingLabel(deliveryType)
                   : t.checkout.shippingFixed}
               </span>
             </div>

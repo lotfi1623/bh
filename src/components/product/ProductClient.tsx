@@ -183,7 +183,12 @@ export function ProductClient({ product }: { product: Product; related?: Product
               <p className="text-[10px] tracking-[0.3em] uppercase text-muted mb-4">
                 {t.checkout.formTitle}
               </p>
-              <OrderForm items={orderItems} formOnly showContinueLink={false} />
+              <OrderForm
+                items={orderItems}
+                formOnly
+                showContinueLink={false}
+                freeDeskShipping={product.id === "2"}
+              />
             </div>
           </div>
         </div>
